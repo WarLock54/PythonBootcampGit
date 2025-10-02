@@ -8,13 +8,13 @@ def main():
 
     if age < 0:
         print("Invalid age!")
-    elif age < 3:
+    elif age == 1:
         print("You are a baby.")
-    elif age < 13:
+    elif 2 <= age <= 12:
         print("You are a child.")
-    elif age < 18:
+    elif 13 <= age <= 19:
         print("You are a teenager.")
-    elif age < 65:
+    elif 20 <= age <= 64:
         print("You are an adult.")
     else:
         print("You are a senior.")
