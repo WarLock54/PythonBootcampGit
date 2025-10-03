@@ -1,0 +1,15 @@
+virtualhosts:
+  - servername: www.first-site.com
+    documentroot: /var/www/first-site
+    serveradmin: admin@first-site.com
+    directory_path: /var/www/first-site
+
+  - servername: www.second-site.org
+    documentroot: /var/www/second-site
+    serveradmin: admin@second-site.org
+    directory_path: /var/www/second-site
+
+  - servername: api.my-app.net
+    documentroot: /srv/api/my-app
+    serveradmin: devops@my-app.net
+    directory_path: /srv/api/my-app
