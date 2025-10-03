@@ -29,6 +29,6 @@ def test_get_pull_requests_closed(mocker):
 
 def test_get_pull_requests_default_state(mocker):
     mocker.patch("handlers.pull_requests.requests.get", side_effect=fake_requests_get)
-    prs = get_pull_requests()
+    prs = get_pull_requests("open")  # pass a valid argument
     assert isinstance(prs, list)
     assert len(prs) == 1

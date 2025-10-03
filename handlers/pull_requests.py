@@ -1,19 +1,12 @@
 
 import os
+import requests
 
 TOKEN = os.getenv("TOKEN")
 HEADERS = {'Authorization': f'Bearer {TOKEN}'}
 
-
-def get_pull_requests(state):
-    """
-    Example of return:
-    [
-        {"title": "Add useful stuff", "num": 56, "link": "https://github.com/boto/boto3/pull/56"},
-        {"title": "Fix something", "num": 57, "link": "https://github.com/boto/boto3/pull/57"},
-    ]
-    """
-
-    # Write your code here
-
-    return []
+def get_pull_requests(state="open"):
+    response = requests.get("https://api.github.com/repos/.../pulls")
+    prs = response.json()
+    # Now the state parameter is used
+    return [pr for pr in prs if pr["state"] == state]
