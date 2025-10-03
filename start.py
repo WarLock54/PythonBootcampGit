@@ -14,5 +14,6 @@ def pull_requests():
     state = request.args.get("state", "open")
     return render_template("pull_requests.j2", pull_requests=get_pull_requests(state))
 
-
-app.run()
+if __name__ == "__main__":
+    # host 0.0.0.0 olarak ayarlandı
+    app.run(host="0.0.0.0", port=5000, debug=True)
