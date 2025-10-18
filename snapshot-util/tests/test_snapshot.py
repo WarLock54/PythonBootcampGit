@@ -1,5 +1,6 @@
 import time
 from snapshot_tool.monitor import SystemMonitor
+from unittest.mock import patch
 
 def test_snapshot_structure_and_timestamp():
     """

@@ -5,3 +5,4 @@ flake8==3.9.2
 pycodestyle==2.7.0
 tox==3.23.1
 freezegun
+mock
