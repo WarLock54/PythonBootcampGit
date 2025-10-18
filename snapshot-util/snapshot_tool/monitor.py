@@ -4,10 +4,13 @@ import json
 import argparse
 import os
 import collections
-from snapshot_tool.monitor import SystemMonitor, run
+
+# You cannot import a file into itself. This circular import was removed.
+# from snapshot_tool.monitor import SystemMonitor, run
+
 class SystemMonitor:
     """
-    Sistem kaynaklarını izleyen ve anlık görüntüler oluşturan bir sınıf.
+    A class to monitor system resources and create snapshots.
     """
     def _get_task_info(self):
         status_counts = collections.defaultdict(int)
@@ -56,6 +59,7 @@ def run():
     parser.add_argument("-n", "--quantity", help="Quantity of snapshots to output", type=int, default=20)
     args = parser.parse_args()
 
+    # Clear the file content when the script starts.
     with open(args.file, "w") as f:
         pass
 
