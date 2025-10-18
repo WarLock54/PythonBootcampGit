@@ -1,7 +1,11 @@
+import sys
+import os
 import unittest
 from unittest.mock import patch
-# This is the corrected import.
-# It correctly points to the SystemMonitor class in your monitor.py file.
+
+# ✅ Paket yolunu elle ekle
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'snapshot-util')))
+
 from snapshot_tool.monitor import SystemMonitor
 
 class TestSnapshot(unittest.TestCase):

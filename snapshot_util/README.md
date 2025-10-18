@@ -4,7 +4,7 @@ A command-line tool to monitor system resources (Tasks, CPU, Memory, Swap) and c
 
 ## Installation
 
-1.  Navigate to the root directory (`snapshot-util`).
+1.  Navigate to the root directory (`snapshot_util`).
 2.  Install the package using pip:
 
     ```bash
