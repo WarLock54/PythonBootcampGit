@@ -1,5 +1,5 @@
 from setuptools import setup, find_packages
-import snapshot_tool
+import snapshot
 # The import from snapshot_tool was not needed here.
 setup(
     name="snapshot",
