@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 # This is the corrected import.
 # It correctly points to the SystemMonitor class in your monitor.py file.
-from snapshot_util.snapshot_tool.monitor import SystemMonitor
+from snapshot_tool.monitor import SystemMonitor
 
 class TestSnapshot(unittest.TestCase):
     """
