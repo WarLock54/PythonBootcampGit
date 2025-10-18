@@ -4,7 +4,7 @@ import json
 import argparse
 import os
 import collections
-
+from snapshot_tool.monitor import SystemMonitor, run
 class SystemMonitor:
     """
     Sistem kaynaklarını izleyen ve anlık görüntüler oluşturan bir sınıf.

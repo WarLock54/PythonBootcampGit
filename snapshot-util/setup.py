@@ -1,5 +1,5 @@
 from setuptools import setup, find_packages
-
+from snapshot_tool.monitor import SystemMonitor, run
 setup(
     name="snapshot",
     version="0.1.0",
