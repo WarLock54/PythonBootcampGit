@@ -32,10 +32,9 @@ class SystemMonitor:
         return task_stats
 
     def run(self, i, f, n):
-        # EKLENDİ: Her çalıştırmanın başında dosyayı temizle
-        # "w" modu, dosya varsa içeriğini siler, yoksa oluşturur.
+        # "pass" yerine dosyaya boş bir string yazarak temizliyoruz
         with open(f, "w") as file_handle:
-            pass  # Sadece dosyayı temizlemek için açıp kapatıyoruz
+            file_handle.write("") # pass yerine bu satırı ekleyin
 
         for _ in range(n):
             snapshot = self.get_snapshot()
@@ -44,7 +43,6 @@ class SystemMonitor:
             print(snapshot, end="\r")
             sys.stdout.flush()
 
-            # Şimdi "a" (append/ekle) modunda açarak satırları ekleyebiliriz
             with open(f, "a") as file_handle:
                 json.dump(snapshot, file_handle)
                 file_handle.write("\n")
