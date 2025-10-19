@@ -31,18 +31,21 @@ class SystemMonitor:
             elif status == psutil.STATUS_ZOMBIE: task_stats["zombie"] += 1
         return task_stats
 
-    def run(self, interval, output_file, count):
-        with open(output_file, "w") as f:
-            f.write("")
-        for _ in range(count):
+    def run(self, i, f, n):
+        for _ in range(n):
             snapshot = self.get_snapshot()
+            
             os.system('clear' if os.name != 'nt' else 'cls')
-            print(json.dumps(snapshot), end="\r")
+            print(snapshot, end="\r") 
             sys.stdout.flush()
-            with open(output_file, "a") as f:
-                json.dump(snapshot, f)
-                f.write("\n")
-            time.sleep(interval)
+
+            # Write to file
+            with open(f, "a") as file_handle:
+                # Dosyaya yazarken JSON formatı hala gerekli
+                json.dump(snapshot, file_handle)
+                file_handle.write("\n") 
+            
+            time.sleep(i)
 
 def main():
     parser = argparse.ArgumentParser(description="System monitoring tool.")
