@@ -14,7 +14,7 @@ setup(
     ],
     entry_points={
         'console_scripts': [
-            'snapshot=snapshot_tool.monitor:run',
+            'snapshot=snapshot.snapshot:run',
         ],
     },
     python_requires='>=3.6',
