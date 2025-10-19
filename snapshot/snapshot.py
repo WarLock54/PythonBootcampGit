@@ -32,21 +32,24 @@ class SystemMonitor:
         return task_stats
 
     def run(self, i, f, n):
+        # EKLENDİ: Her çalıştırmanın başında dosyayı temizle
+        # "w" modu, dosya varsa içeriğini siler, yoksa oluşturur.
+        with open(f, "w") as file_handle:
+            pass  # Sadece dosyayı temizlemek için açıp kapatıyoruz
+
         for _ in range(n):
             snapshot = self.get_snapshot()
             
             os.system('clear' if os.name != 'nt' else 'cls')
-            print(snapshot, end="\r") 
+            print(snapshot, end="\r")
             sys.stdout.flush()
 
-            # Write to file
+            # Şimdi "a" (append/ekle) modunda açarak satırları ekleyebiliriz
             with open(f, "a") as file_handle:
-                # Dosyaya yazarken JSON formatı hala gerekli
                 json.dump(snapshot, file_handle)
-                file_handle.write("\n") 
+                file_handle.write("\n")
             
             time.sleep(i)
-
 def main():
     parser = argparse.ArgumentParser(description="System monitoring tool.")
     # 'dest' parametresi ile argümanın hangi isimle saklanacağını belirtiyoruz
