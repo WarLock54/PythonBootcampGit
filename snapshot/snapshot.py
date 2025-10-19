@@ -46,13 +46,16 @@ class SystemMonitor:
 
 def main():
     parser = argparse.ArgumentParser(description="System monitoring tool.")
-    parser.add_argument("-i", "--interval", help="Interval between snapshots in seconds", type=int, default=30)
-    parser.add_argument("-f", "--file", help="Output file name", default="snapshot.json")
-    parser.add_argument("-n", "--count", help="Quantity of snapshots to output", type=int, default=20)
+    # 'dest' parametresi ile argümanın hangi isimle saklanacağını belirtiyoruz
+    parser.add_argument("-i", "--interval", help="Interval between snapshots in seconds", type=int, default=30, dest="i")
+    parser.add_argument("-f", "--file", help="Output file name", default="snapshot.json", dest="f")
+    parser.add_argument("-n", "--count", help="Quantity of snapshots to output", type=int, default=20, dest="n")
     args = parser.parse_args()
+
     monitor = SystemMonitor()
     try:
-        monitor.run(args.interval, args.file, args.count)
+        # Çağrıyı testin beklediği yeni isimlerle güncelliyoruz: i, f, n
+        monitor.run(args.i, args.f, args.n)
     except KeyboardInterrupt:
         print("\nMonitoring stopped by user.")
         sys.exit(0)
