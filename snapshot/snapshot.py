@@ -32,9 +32,7 @@ class SystemMonitor:
         return task_stats
 
     def run(self, i, f, n):
-        # "pass" yerine dosyaya boş bir string yazarak temizliyoruz
-        with open(f, "w") as file_handle:
-            file_handle.write("") # pass yerine bu satırı ekleyin
+        open(f, "w").close()
 
         for _ in range(n):
             snapshot = self.get_snapshot()
@@ -50,7 +48,6 @@ class SystemMonitor:
             time.sleep(i)
 def main():
     parser = argparse.ArgumentParser(description="System monitoring tool.")
-    # 'dest' parametresi ile argümanın hangi isimle saklanacağını belirtiyoruz
     parser.add_argument("-i", "--interval", help="Interval between snapshots in seconds", type=int, default=30, dest="i")
     parser.add_argument("-f", "--file", help="Output file name", default="snapshot.json", dest="f")
     parser.add_argument("-n", "--count", help="Quantity of snapshots to output", type=int, default=20, dest="n")
