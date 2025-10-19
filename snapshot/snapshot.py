@@ -1,85 +1,101 @@
-# snapshot_tool/monitor.py
-
-import os
-import json
-import time
 import argparse
-import subprocess
-import platform
-
+import json
+import os
+import sys
+import time
+import psutil
 
 class SystemMonitor:
-    """System monitor without psutil."""
-
-    def __init__(self, interval=30, count=20, filename="snapshot.json"):
-        self.interval = interval
-        self.count = count
-        self.filename = filename
-
+    """
+    A class to monitor system resources and create snapshots.
+    """
     def get_snapshot(self):
-        system = platform.system()
+        """
+        Creates a snapshot of the current system state.
+        """
+        tasks_info = self._get_tasks_info()
+        cpu_info = psutil.cpu_times_percent()
+        mem_info = psutil.virtual_memory()
+        swap_info = psutil.swap_memory()
+
         snapshot = {
-            "Tasks": {"total": 0, "running": 0, "sleeping": 0, "stopped": 0, "zombie": 0},
-            "%CPU": {"user": 0.0, "system": 0.0, "idle": 0.0},
-            "KiB Mem": {"total": 0, "free": 0, "used": 0},
-            "KiB Swap": {"total": 0, "free": 0, "used": 0},
-            "Timestamp": int(time.time())
+            "Tasks": tasks_info,
+            "%CPU": {
+                "user": cpu_info.user,
+                "system": cpu_info.system,
+                "idle": cpu_info.idle,
+            },
+            "KiB Mem": {
+                "total": mem_info.total // 1024,
+                "free": mem_info.free // 1024,
+                "used": mem_info.used // 1024,
+            },
+            "KiB Swap": {
+                "total": swap_info.total // 1024,
+                "free": swap_info.free // 1024,
+                "used": swap_info.used // 1024,
+            },
+            "Timestamp": int(time.time()),
         }
-
-        try:
-            if system == "Windows":
-                out = subprocess.check_output("tasklist", shell=True).decode(errors="ignore").splitlines()
-                snapshot["Tasks"]["total"] = len(out) - 3  # skip headers
-                snapshot["Tasks"]["running"] = snapshot["Tasks"]["total"]
-                cpu_load = subprocess.check_output("wmic cpu get loadpercentage", shell=True).decode(errors="ignore")
-                for line in cpu_load.splitlines():
-                    if line.strip().isdigit():
-                        snapshot["%CPU"]["user"] = float(line.strip())
-                        snapshot["%CPU"]["idle"] = 100.0 - snapshot["%CPU"]["user"]
-                        break
-                mem_info = subprocess.check_output("wmic OS get FreePhysicalMemory,TotalVisibleMemorySize /Value", shell=True).decode(errors="ignore")
-                vals = {k: int(v) for k, v in [line.split("=") for line in mem_info.splitlines() if "=" in line]}
-                snapshot["KiB Mem"]["total"] = vals.get("TotalVisibleMemorySize", 0)
-                snapshot["KiB Mem"]["free"] = vals.get("FreePhysicalMemory", 0)
-                snapshot["KiB Mem"]["used"] = snapshot["KiB Mem"]["total"] - snapshot["KiB Mem"]["free"]
-            else:
-                # For Linux/Mac
-                snapshot["Tasks"]["total"] = int(subprocess.check_output("ps -e --no-headers | wc -l", shell=True).strip())
-                cpu_info = subprocess.check_output("top -bn1 | grep 'Cpu(s)'", shell=True).decode()
-                cpu_parts = [float(x.split()[0]) for x in cpu_info.replace(',', '.').split() if x.replace('.', '', 1).isdigit()]
-                if cpu_parts:
-                    snapshot["%CPU"]["user"] = cpu_parts[0]
-                    snapshot["%CPU"]["system"] = cpu_parts[1]
-                    snapshot["%CPU"]["idle"] = cpu_parts[-1]
-                mem_info = subprocess.check_output("free -k", shell=True).decode().splitlines()
-                parts = mem_info[1].split()
-                snapshot["KiB Mem"]["total"], snapshot["KiB Mem"]["used"], snapshot["KiB Mem"]["free"] = map(int, parts[1:4])
-        except Exception as e:
-            snapshot["error"] = str(e)
-
         return snapshot
 
-    def run(self):
-        with open(self.filename, "w") as f:
-            for _ in range(self.count):
-                os.system("cls" if os.name == "nt" else "clear")
-                snap = self.get_snapshot()
-                print(json.dumps(snap, indent=2))
-                json.dump(snap, f)
-                f.write("\n")
-                time.sleep(self.interval)
+    def _get_tasks_info(self):
+        """
+        Helper method to get process/task statistics.
+        """
+        task_stats = {"total": 0, "running": 0, "sleeping": 0, "stopped": 0, "zombie": 0}
+        for proc in psutil.process_iter(['status']):
+            task_stats["total"] += 1
+            status = proc.info['status']
+            if status == psutil.STATUS_RUNNING:
+                task_stats["running"] += 1
+            elif status == psutil.STATUS_SLEEPING:
+                task_stats["sleeping"] += 1
+            elif status == psutil.STATUS_STOPPED:
+                task_stats["stopped"] += 1
+            elif status == psutil.STATUS_ZOMBIE:
+                task_stats["zombie"] += 1
+        return task_stats
 
+    def run(self, interval, output_file, count):
+        """
+        Starts the monitoring loop.
+        """
+        # Clean file content when the script is started
+        with open(output_file, "w") as f:
+            f.write("")
+
+        for _ in range(count):
+            snapshot = self.get_snapshot()
+            
+            # Write to console
+            os.system('clear' if os.name != 'nt' else 'cls')
+            print(json.dumps(snapshot), end="\r")
+            sys.stdout.flush()
+
+            # Write to file
+            with open(output_file, "a") as f:
+                json.dump(snapshot, f)
+                f.write("\n") # Separate snapshots by new line
+            
+            time.sleep(interval)
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("-i", type=int, default=30, help="Interval between snapshots in seconds")
-    parser.add_argument("-f", default="snapshot.json", help="Output file name")
-    parser.add_argument("-n", type=int, default=20, help="Quantity of snapshots to output")
+    """
+    Main function to parse arguments and start the monitor.
+    """
+    parser = argparse.ArgumentParser(description="System monitoring tool.")
+    parser.add_argument("-i", "--interval", help="Interval between snapshots in seconds", type=int, default=30)
+    parser.add_argument("-f", "--file", help="Output file name", default="snapshot.json")
+    parser.add_argument("-n", "--count", help="Quantity of snapshots to output", type=int, default=20)
     args = parser.parse_args()
 
-    monitor = SystemMonitor(interval=args.i, count=args.n, filename=args.f)
-    monitor.run()
-
+    monitor = SystemMonitor()
+    try:
+        monitor.run(args.interval, args.file, args.count)
+    except KeyboardInterrupt:
+        print("\nMonitoring stopped by user.")
+        sys.exit(0)
 
 if __name__ == "__main__":
     main()

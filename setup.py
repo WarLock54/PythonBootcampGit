@@ -1,6 +1,4 @@
 from setuptools import setup, find_packages
-import snapshot
-# The import from snapshot_tool was not needed here.
 setup(
     name="snapshot",
     version="0.1.0",
@@ -14,7 +12,7 @@ setup(
     ],
     entry_points={
         'console_scripts': [
-            'snapshot=snapshot.snapshot:run',
+            'snapshot=snapshot.snapshot:main',
         ],
     },
     python_requires='>=3.6',

@@ -1,2 +1,0 @@
-{"Tasks": {"total": 321, "running": 321, "sleeping": 0, "stopped": 0, "zombie": 0}, "%CPU": {"user": 11.0, "system": 0.0, "idle": 89.0}, "KiB Mem": {"total": 33424596, "free": 16737376, "used": 16687220}, "KiB Swap": {"total": 0, "free": 0, "used": 0}, "Timestamp": 1760830989}
-{"Tasks": {"total": 321, "running": 321, "sleeping": 0, "stopped": 0, "zombie": 0}, "%CPU": {"user": 9.0, "system": 0.0, "idle": 91.0}, "KiB Mem": {"total": 33424596, "free": 16744224, "used": 16680372}, "KiB Swap": {"total": 0, "free": 0, "used": 0}, "Timestamp": 1760830992}
